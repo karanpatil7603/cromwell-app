@@ -1,0 +1,48 @@
+-- Table: public.user_master
+
+-- DROP TABLE IF EXISTS public.user_master;
+
+CREATE TABLE IF NOT EXISTS public.user_master
+(
+    user_id integer NOT NULL DEFAULT nextval('user_master_user_id_seq'::regclass),
+    title character varying(10) COLLATE pg_catalog."default",
+    first_name character varying(30) COLLATE pg_catalog."default",
+    middle_name character varying(30) COLLATE pg_catalog."default",
+    last_name character varying(30) COLLATE pg_catalog."default",
+    date_of_birth timestamp with time zone,
+    mobile_no character varying(30) COLLATE pg_catalog."default",
+    email character varying(255) COLLATE pg_catalog."default",
+    email_verified character varying COLLATE pg_catalog."default" DEFAULT false,
+    password character varying(255) COLLATE pg_catalog."default",
+    profile_image character varying(500) COLLATE pg_catalog."default",
+    added_by integer,
+    added_date timestamp with time zone DEFAULT now(),
+    updated_by integer,
+    updated_date timestamp with time zone,
+    is_active integer,
+    is_deleted integer,
+    CONSTRAINT user_master_pkey PRIMARY KEY (user_id),
+    CONSTRAINT uq_users_email UNIQUE (email),
+    CONSTRAINT uq_users_mobile UNIQUE (mobile_no)
+)
+
+TABLESPACE pg_default;
+
+ALTER TABLE IF EXISTS public.user_master
+    OWNER to postgres;
+-- Index: idx_users_mobile_no_lower
+
+-- DROP INDEX IF EXISTS public.idx_users_mobile_no_lower;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_mobile_no_lower
+    ON public.user_master USING btree
+    (lower(mobile_no::text) COLLATE pg_catalog."default" ASC NULLS LAST)
+    TABLESPACE pg_default;
+-- Index: idx_users_name
+
+-- DROP INDEX IF EXISTS public.idx_users_name;
+
+CREATE INDEX IF NOT EXISTS idx_users_name
+    ON public.user_master USING btree
+    (first_name COLLATE pg_catalog."default" ASC NULLS LAST, middle_name COLLATE pg_catalog."default" ASC NULLS LAST, last_name COLLATE pg_catalog."default" ASC NULLS LAST, mobile_no COLLATE pg_catalog."default" ASC NULLS LAST)
+    TABLESPACE pg_default;
